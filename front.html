@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+
+<title>HH Goa 2026 — Builder DNA</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+    --bg:#050505;
+    --white:#f5f4ef;
+    --muted:#888;
+    --green:#d8ff3e;
+    --orange:#ff6a3d;
+    --cyan:#54e8ff;
+    --border:rgba(255,255,255,.13);
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:var(--bg);
+    color:var(--white);
+    font-family:"Space Grotesk",sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+
+body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:100;
+
+    opacity:.035;
+
+    background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.grid-bg{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+
+    background-size:50px 50px;
+
+    mask-image:linear-gradient(to bottom,black,transparent 90%);
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+nav{
+    height:72px;
+
+    border-bottom:1px solid var(--border);
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:0 5vw;
+
+    position:relative;
+    z-index:10;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    font-family:"DM Mono",monospace;
+    font-size:12px;
+}
+
+.logo-box{
+    background:var(--green);
+    color:#000;
+
+    font-weight:bold;
+
+    padding:8px 10px;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    font-family:"DM Mono",monospace;
+    font-size:10px;
+
+    color:#777;
+}
+
+.live-dot{
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+
+    background:#8cff63;
+
+    box-shadow:0 0 12px #8cff63;
+
+    animation:blink 1.4s infinite;
+}
+
+@keyframes blink{
+    50%{opacity:.25}
+}
+
+
+/* =========================
+   SCREENS
+========================= */
+
+.screen{
+    min-height:calc(100vh - 72px);
+
+    padding:7vh 6vw;
+
+    position:relative;
+}
+
+.hidden{
+    display:none!important;
+}
+
+
+/* =========================
+   LANDING
+========================= */
+
+.hero{
+    max-width:1250px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:1fr .85fr;
+
+    gap:8vw;
+
+    align-items:center;
+}
+
+.kicker{
+    color:var(--green);
+
+    font-family:"DM Mono",monospace;
+
+    font-size:10px;
+
+    letter-spacing:.2em;
+
+    margin-bottom:25px;
+}
+
+.hero h1{
+    font-size:clamp(65px,9vw,135px);
+
+    line-height:.78;
+
+    letter-spacing:-.08em;
+
+    font-weight:700;
+}
+
+.hero h1 span{
+    color:var(--green);
+}
+
+.hero-description{
+    max-width:520px;
+
+    color:#999;
+
+    font-size:16px;
+
+    line-height:1.7;
+
+    margin-top:35px;
+}
+
+
+/* TERMINAL */
+
+.terminal{
+    margin-top:40px;
+
+    border-left:2px solid var(--green);
+
+    padding:14px 18px;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:10px;
+
+    color:#555;
+
+    line-height:1.9;
+}
+
+.terminal strong{
+    color:#aaa;
+}
+
+
+/* =========================
+   UPLOAD
+========================= */
+
+.upload-card{
+    min-height:480px;
+
+    border:1px solid #292929;
+
+    position:relative;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+
+    overflow:hidden;
+
+    transition:.3s;
+}
+
+.upload-card:hover{
+    border-color:#555;
+}
+
+.upload-card.drag{
+    border-color:var(--green);
+
+    box-shadow:
+        inset 0 0 60px rgba(216,255,62,.05),
+        0 0 40px rgba(216,255,62,.05);
+}
+
+.corner{
+    position:absolute;
+
+    width:25px;
+    height:25px;
+
+    border-color:var(--green);
+    border-style:solid;
+}
+
+.c1{
+    top:15px;
+    left:15px;
+    border-width:1px 0 0 1px;
+}
+
+.c2{
+    top:15px;
+    right:15px;
+    border-width:1px 1px 0 0;
+}
+
+.c3{
+    bottom:15px;
+    left:15px;
+    border-width:0 0 1px 1px;
+}
+
+.c4{
+    bottom:15px;
+    right:15px;
+    border-width:0 1px 1px 0;
+}
+
+.upload-inner{
+    position:relative;
+    z-index:2;
+}
+
+.plus{
+    width:70px;
+    height:70px;
+
+    margin:auto auto 25px;
+
+    border:1px solid var(--green);
+
+    display:grid;
+    place-items:center;
+
+    color:var(--green);
+
+    font-size:34px;
+
+    transition:.3s;
+}
+
+.upload-card:hover .plus{
+    transform:rotate(90deg);
+}
+
+.upload-card h2{
+    font-size:28px;
+
+    letter-spacing:-.04em;
+}
+
+.upload-card p{
+    margin:10px 0 30px;
+
+    font-family:"DM Mono",monospace;
+
+    color:#555;
+
+    font-size:10px;
+}
+
+
+/* BUTTON */
+
+button{
+    font-family:"DM Mono",monospace;
+
+    cursor:pointer;
+
+    border:0;
+}
+
+.primary{
+    background:var(--green);
+
+    color:#000;
+
+    padding:16px 24px;
+
+    font-weight:bold;
+
+    transition:.2s;
+}
+
+.primary:hover{
+    transform:translateY(-3px);
+
+    box-shadow:
+        0 15px 35px rgba(216,255,62,.13);
+}
+
+.secondary{
+    background:transparent;
+
+    color:#fff;
+
+    border:1px solid #444;
+
+    padding:15px 22px;
+}
+
+.secondary:hover{
+    border-color:var(--green);
+
+    color:var(--green);
+}
+
+
+/* =========================
+   DETAILS
+========================= */
+
+.details{
+    max-width:650px;
+
+    margin:auto;
+}
+
+.details h2{
+    font-size:clamp(50px,7vw,90px);
+
+    letter-spacing:-.07em;
+
+    line-height:.8;
+}
+
+.preview{
+    width:130px;
+    height:130px;
+
+    border-radius:50%;
+
+    overflow:hidden;
+
+    border:2px solid var(--green);
+
+    margin:40px 0;
+}
+
+.preview img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+}
+
+.fields{
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:18px;
+}
+
+label{
+    display:block;
+
+    color:var(--green);
+
+    font-family:"DM Mono",monospace;
+
+    font-size:9px;
+
+    margin-bottom:8px;
+}
+
+input,
+select{
+    width:100%;
+
+    padding:17px;
+
+    background:#0c0c0c;
+
+    color:#fff;
+
+    border:1px solid #333;
+
+    outline:none;
+
+    font-family:"DM Mono",monospace;
+}
+
+input:focus,
+select:focus{
+    border-color:var(--green);
+}
+
+.generate{
+    width:100%;
+
+    margin-top:25px;
+
+    background:var(--green);
+
+    padding:19px;
+
+    font-weight:bold;
+
+    font-size:12px;
+}
+
+
+/* =========================
+   SCANNER
+========================= */
+
+.scanner-screen{
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+}
+
+.scanner{
+    width:min(600px,90vw);
+
+    margin:auto;
+}
+
+.scanner-circle{
+    width:190px;
+    height:190px;
+
+    margin:auto;
+
+    border-radius:50%;
+
+    border:1px solid #333;
+
+    position:relative;
+
+    animation:spin 1.5s linear infinite;
+}
+
+.scanner-circle:before{
+    content:"";
+
+    position:absolute;
+
+    inset:18px;
+
+    border-radius:50%;
+
+    border:1px dashed var(--green);
+}
+
+.scanner-circle:after{
+    content:"";
+
+    position:absolute;
+
+    inset:48px;
+
+    border-radius:50%;
+
+    background:rgba(216,255,62,.04);
+
+    border:1px solid var(--green);
+
+    box-shadow:0 0 40px rgba(216,255,62,.1);
+}
+
+@keyframes spin{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.scan-title{
+    margin-top:35px;
+
+    color:var(--green);
+
+    font-family:"DM Mono",monospace;
+
+    font-size:12px;
+}
+
+.progress{
+    width:100%;
+
+    height:2px;
+
+    background:#222;
+
+    margin:20px 0;
+}
+
+.progress span{
+    display:block;
+
+    width:0%;
+
+    height:100%;
+
+    background:var(--green);
+
+    transition:.15s;
+}
+
+.scan-log{
+    text-align:left;
+
+    font-family:"DM Mono",monospace;
+
+    color:#555;
+
+    font-size:9px;
+
+    line-height:2;
+}
+
+
+/* =========================
+   RESULT
+========================= */
+
+.result{
+    max-width:1000px;
+
+    margin:auto;
+
+    text-align:center;
+}
+
+.result-heading{
+    margin-bottom:40px;
+}
+
+.result-heading .kicker{
+    margin-bottom:15px;
+}
+
+.result-heading h2{
+    font-size:clamp(55px,7vw,100px);
+
+    letter-spacing:-.07em;
+
+    line-height:.8;
+}
+
+.result-heading h2 span{
+    color:var(--green);
+}
+
+
+/* =========================
+   ID CARD
+========================= */
+
+.card-wrap{
+    display:flex;
+
+    justify-content:center;
+}
+
+.id-card{
+    width:620px;
+
+    max-width:100%;
+
+    aspect-ratio:1 / 1.18;
+
+    background:
+        radial-gradient(
+            circle at 85% 12%,
+            rgba(216,255,62,.13),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at 5% 90%,
+            rgba(84,232,255,.07),
+            transparent 25%
+        ),
+        #0b0b0b;
+
+    border:1px solid #444;
+
+    position:relative;
+
+    overflow:hidden;
+
+    padding:25px;
+
+    text-align:left;
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.7);
+}
+
+
+/* CARD GRID */
+
+.id-card:before{
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+
+    background-size:25px 25px;
+
+    pointer-events:none;
+}
+
+.card-number{
+    position:absolute;
+
+    right:25px;
+    top:25px;
+
+    color:#555;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:9px;
+}
+
+.card-header{
+    position:relative;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    color:#888;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:9px;
+
+    letter-spacing:.1em;
+
+    margin-bottom:18px;
+}
+
+
+/* PHOTO */
+
+.photo-box{
+    position:relative;
+
+    height:48%;
+
+    overflow:hidden;
+
+    background:#111;
+
+    border:1px solid #333;
+}
+
+.photo-box img{
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    display:block;
+}
+
+.photo-gradient{
+    position:absolute;
+
+    inset:0;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent 55%,
+            rgba(0,0,0,.8)
+        );
+}
+
+.scan{
+    position:absolute;
+
+    left:0;
+    right:0;
+
+    height:2px;
+
+    background:var(--green);
+
+    box-shadow:
+        0 0 15px var(--green);
+
+    animation:scan 3s linear infinite;
+}
+
+@keyframes scan{
+    from{
+        top:0;
+    }
+
+    to{
+        top:100%;
+    }
+}
+
+
+/* PHOTO CORNERS */
+
+.photo-corner{
+    position:absolute;
+
+    width:30px;
+    height:30px;
+
+    border-color:var(--green);
+
+    border-style:solid;
+
+    z-index:2;
+}
+
+.pc1{
+    top:12px;
+    left:12px;
+    border-width:2px 0 0 2px;
+}
+
+.pc2{
+    top:12px;
+    right:12px;
+    border-width:2px 2px 0 0;
+}
+
+.pc3{
+    bottom:12px;
+    left:12px;
+    border-width:0 0 2px 2px;
+}
+
+.pc4{
+    bottom:12px;
+    right:12px;
+    border-width:0 2px 2px 0;
+}
+
+
+/* CARD INFORMATION */
+
+.identity{
+    position:relative;
+
+    padding-top:20px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:25px;
+}
+
+.label{
+    font-family:"DM Mono",monospace;
+
+    font-size:8px;
+
+    color:#666;
+
+    letter-spacing:.15em;
+
+    margin-bottom:7px;
+}
+
+.name{
+    font-size:34px;
+
+    font-weight:700;
+
+    letter-spacing:-.05em;
+
+    word-break:break-word;
+}
+
+.role{
+    color:var(--green);
+
+    font-family:"DM Mono",monospace;
+
+    font-size:10px;
+
+    margin-top:4px;
+}
+
+.title{
+    color:#fff;
+
+    font-size:21px;
+
+    line-height:1;
+
+    font-weight:600;
+}
+
+
+/* DNA */
+
+.dna{
+    margin-top:20px;
+
+    padding-top:18px;
+
+    border-top:1px solid #292929;
+}
+
+.stats{
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:10px 25px;
+
+    margin-top:12px;
+}
+
+.stat{
+    display:grid;
+
+    grid-template-columns:80px 1fr 24px;
+
+    align-items:center;
+
+    gap:7px;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:7px;
+
+    color:#777;
+}
+
+.bar{
+    height:4px;
+
+    background:#222;
+}
+
+.bar span{
+    display:block;
+
+    width:0%;
+
+    height:100%;
+
+    background:var(--green);
+
+    transition:1s;
+}
+
+.stat b{
+    color:#fff;
+}
+
+
+/* FOOTER */
+
+.card-bottom{
+    position:absolute;
+
+    bottom:20px;
+    left:25px;
+    right:25px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    border-top:1px solid #292929;
+
+    padding-top:12px;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:8px;
+
+    color:#666;
+}
+
+.card-bottom span:first-child{
+    color:var(--green);
+}
+
+
+/* =========================
+   ACTIONS
+========================= */
+
+.actions{
+    margin-top:30px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+}
+
+.reset{
+    background:none;
+
+    color:#666;
+
+    font-family:"DM Mono",monospace;
+
+    padding:15px;
+
+    cursor:pointer;
+}
+
+.reset:hover{
+    color:#fff;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer{
+    border-top:1px solid var(--border);
+
+    padding:15px 5vw;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    font-family:"DM Mono",monospace;
+
+    font-size:8px;
+
+    color:#555;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:850px){
+
+    .hero{
+        grid-template-columns:1fr;
+
+        gap:50px;
+    }
+
+    .hero h1{
+        font-size:68px;
+    }
+
+    .upload-card{
+        min-height:350px;
+    }
+
+    .fields{
+        grid-template-columns:1fr;
+    }
+
+    .id-card{
+        padding:18px;
+    }
+
+    .identity{
+        grid-template-columns:1fr 1fr;
+
+        gap:15px;
+    }
+
+    .name{
+        font-size:26px;
+    }
+
+    .title{
+        font-size:16px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .card-bottom{
+        left:18px;
+        right:18px;
+    }
+
+}
+
+@media(max-width:500px){
+
+    nav{
+        padding:0 18px;
+    }
+
+    .nav-right{
+        display:none;
+    }
+
+    .screen{
+        padding:45px 18px;
+    }
+
+    .hero h1{
+        font-size:56px;
+    }
+
+    .hero-description{
+        font-size:14px;
+    }
+
+    .id-card{
+        aspect-ratio:auto;
+
+        min-height:650px;
+    }
+
+    .photo-box{
+        height:310px;
+    }
+
+    .identity{
+        grid-template-columns:1fr;
+    }
+
+    .name{
+        font-size:29px;
+    }
+
+    footer{
+        display:none;
+    }
+
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="grid-bg"></div>
+
+
+<!-- =========================
+     NAV
+========================= -->
+
+<nav>
+
+    <div class="logo">
+
+        <span class="logo-box">
+            HH
+        </span>
+
+        <span>
+            GOA // 2026
+        </span>
+
+    </div>
+
+
+    <div class="nav-right">
+
+        <span class="live-dot"></span>
+
+        BUILDER NETWORK ONLINE
+
+    </div>
+
+</nav>
+
+
+
+<!-- =========================
+     LANDING
+========================= -->
+
+<section id="home" class="screen">
+
+    <div class="hero">
+
+
+        <div>
+
+            <div class="kicker">
+                HUMANITY'S HACKER // IDENTITY SYSTEM
+            </div>
+
+
+            <h1>
+                FIND<br>
+                <span>YOUR</span><br>
+                BUILDER.
+            </h1>
+
+
+            <p class="hero-description">
+
+                One photo.
+                One identity.
+                One ridiculous amount of builder energy.
+
+                Generate your HH Goa 2026 identity card
+                in seconds.
+
+            </p>
+
+
+            <div class="terminal">
+
+                <strong>BUILDER_OS v2.026</strong>
+
+                <div>
+                    PHOTO INPUT ........ READY
+                </div>
+
+                <div>
+                    IDENTITY ENGINE .... READY
+                </div>
+
+                <div>
+                    GOA CORE ........... ONLINE
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- UPLOAD -->
+
+        <div
+            id="dropZone"
+            class="upload-card"
+        >
+
+            <span class="corner c1"></span>
+            <span class="corner c2"></span>
+            <span class="corner c3"></span>
+            <span class="corner c4"></span>
+
+
+            <div class="upload-inner">
+
+                <div class="plus">
+                    +
+                </div>
+
+
+                <h2>
+                    DROP YOUR PHOTO
+                </h2>
+
+
+                <p>
+                    JPG · PNG · HEIC
+                </p>
+
+
+                <button
+                    id="uploadButton"
+                    class="primary"
+                >
+                    ENTER BUILDER MODE →
+                </button>
+
+
+                <input
+                    id="photoInput"
+                    type="file"
+                    accept="image/*"
+                    hidden
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     DETAILS
+========================= -->
+
+<section
+    id="details"
+    class="screen hidden"
+>
+
+    <div class="details">
+
+        <div class="kicker">
+            IDENTITY INPUT // 01
+        </div>
+
+
+        <h2>
+            WHO'S<br>
+            BUILDING?
+        </h2>
+
+
+        <div class="preview">
+
+            <img
+                id="preview"
+                alt="Preview"
+            >
+
+        </div>
+
+
+        <div class="fields">
+
+
+            <div>
+
+                <label>
+                    YOUR NAME
+                </label>
+
+                <input
+                    id="name"
+                    maxlength="25"
+                    placeholder="Enter your name"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    YOUR WORLD
+                </label>
+
+                <select id="role">
+
+                    <option value="AI / ML">
+                        AI / ML
+                    </option>
+
+                    <option value="WEB">
+                        WEB
+                    </option>
+
+                    <option value="CYBER">
+                        CYBERSECURITY
+                    </option>
+
+                    <option value="IOT">
+                        IoT
+                    </option>
+
+                    <option value="BLOCKCHAIN">
+                        BLOCKCHAIN
+                    </option>
+
+                    <option value="DESIGN">
+                        DESIGN
+                    </option>
+
+                    <option value="FULLSTACK">
+                        FULL STACK
+                    </option>
+
+                    <option value="STUDENT">
+                        STUDENT
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <button
+            id="generate"
+            class="generate"
+        >
+            BUILD MY IDENTITY →
+        </button>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     SCANNER
+========================= -->
+
+<section
+    id="scannerScreen"
+    class="screen scanner-screen hidden"
+>
+
+    <div class="scanner">
+
+        <div class="scanner-circle"></div>
+
+
+        <div class="scan-title">
+            ANALYSING BUILDER...
+        </div>
+
+
+        <div class="progress">
+
+            <span id="progress"></span>
+
+        </div>
+
+
+        <div class="scan-log">
+
+            <div>
+                PHOTO DETECTED ........ ✓
+            </div>
+
+            <div>
+                BUILDER SIGNAL ........ ✓
+            </div>
+
+            <div>
+                CHAOS LEVEL ........... ✓
+            </div>
+
+            <div>
+                GOA FREQUENCY ........ ✓
+            </div>
+
+            <div>
+                IDENTITY GENERATED .... ✓
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     RESULT
+========================= -->
+
+<section
+    id="result"
+    class="screen hidden"
+>
+
+    <div class="result">
+
+
+        <div class="result-heading">
+
+            <div class="kicker">
+                IDENTITY GENERATED // 100%
+            </div>
+
+            <h2>
+                THIS IS<br>
+                <span>YOU.</span>
+            </h2>
+
+        </div>
+
+
+
+        <!-- CARD -->
+
+        <div class="card-wrap">
+
+            <div
+                id="idCard"
+                class="id-card"
+            >
+
+
+                <div class="card-number">
+                    #<span id="idNumber">00000</span>
+                </div>
+
+
+                <div class="card-header">
+
+                    <span>
+                        HUMANITY'S HACKER
+                    </span>
+
+                    <span>
+                        GOA // 2026
+                    </span>
+
+                </div>
+
+
+
+                <!-- PHOTO -->
+
+                <div class="photo-box">
+
+                    <img
+                        id="cardPhoto"
+                        alt="Builder"
+                    >
+
+                    <div class="photo-gradient"></div>
+
+                    <div class="scan"></div>
+
+
+                    <span class="photo-corner pc1"></span>
+                    <span class="photo-corner pc2"></span>
+                    <span class="photo-corner pc3"></span>
+                    <span class="photo-corner pc4"></span>
+
+                </div>
+
+
+
+                <!-- IDENTITY -->
+
+                <div class="identity">
+
+
+                    <div>
+
+                        <div class="label">
+                            BUILDER
+                        </div>
+
+                        <div
+                            id="cardName"
+                            class="name"
+                        >
+                            BUILDER
+                        </div>
+
+                        <div
+                            id="cardRole"
+                            class="role"
+                        >
+                            AI / ML
+                        </div>
+
+                    </div>
+
+
+
+                    <div>
+
+                        <div class="label">
+                            BUILDER TITLE
+                        </div>
+
+                        <div
+                            id="cardTitle"
+                            class="title"
+                        >
+                            THE NEURAL NOMAD
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- DNA -->
+
+                <div class="dna">
+
+                    <div class="label">
+                        BUILDER DNA
+                    </div>
+
+
+                    <div class="stats">
+
+
+                        <div class="stat">
+
+                            <span>
+                                CREATIVITY
+                            </span>
+
+                            <div class="bar">
+                                <span id="creativity"></span>
+                            </div>
+
+                            <b id="creativityNum">
+                                94
+                            </b>
+
+                        </div>
+
+
+
+                        <div class="stat">
+
+                            <span>
+                                CURIOSITY
+                            </span>
+
+                            <div class="bar">
+                                <span id="curiosity"></span>
+                            </div>
+
+                            <b id="curiosityNum">
+                                91
+                            </b>
+
+                        </div>
+
+
+
+                        <div class="stat">
+
+                            <span>
+                                CHAOS
+                            </span>
+
+                            <div class="bar">
+                                <span id="chaos"></span>
+                            </div>
+
+                            <b id="chaosNum">
+                                88
+                            </b>
+
+                        </div>
+
+
+
+                        <div class="stat">
+
+                            <span>
+                                BUILD ENERGY
+                            </span>
+
+                            <div class="bar">
+                                <span id="energy"></span>
+                            </div>
+
+                            <b id="energyNum">
+                                97
+                            </b>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="card-bottom">
+
+                    <span>
+                        #FRAMEINGOA
+                    </span>
+
+                    <span>
+                        BUILDER // VERIFIED
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ACTIONS -->
+
+        <div class="actions">
+
+            <button
+                id="download"
+                class="primary"
+            >
+                ↓ DOWNLOAD ID
+            </button>
+
+
+            <button
+                id="share"
+                class="secondary"
+            >
+                𝕏 SHARE TO X
+            </button>
+
+
+            <button
+                id="reset"
+                class="reset"
+            >
+                CREATE ANOTHER
+            </button>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+
+<footer>
+
+    <span>
+        HH GOA 2026
+    </span>
+
+    <span>
+        BUILD SOMETHING PEOPLE REMEMBER.
+    </span>
+
+</footer>
+
+
+
+<!-- html2canvas -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+
+<script>
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const home =
+    document.getElementById("home");
+
+const details =
+    document.getElementById("details");
+
+const scannerScreen =
+    document.getElementById("scannerScreen");
+
+const result =
+    document.getElementById("result");
+
+const uploadButton =
+    document.getElementById("uploadButton");
+
+const photoInput =
+    document.getElementById("photoInput");
+
+const dropZone =
+    document.getElementById("dropZone");
+
+const preview =
+    document.getElementById("preview");
+
+const cardPhoto =
+    document.getElementById("cardPhoto");
+
+const generate =
+    document.getElementById("generate");
+
+const progress =
+    document.getElementById("progress");
+
+const nameInput =
+    document.getElementById("name");
+
+const roleInput =
+    document.getElementById("role");
+
+let imageData = "";
+
+
+
+/* =========================================
+   BUILDER TITLES
+========================================= */
+
+const builderTitles = {
+
+    "AI / ML":[
+        "THE NEURAL NOMAD",
+        "THE DATA ALCHEMIST",
+        "THE MACHINE MIND",
+        "THE MODEL MAKER",
+        "THE ALGORITHM ARCHITECT"
+    ],
+
+    "WEB":[
+        "THE PIXEL ARCHITECT",
+        "THE WEB WIZARD",
+        "THE INTERNET BUILDER",
+        "THE FRONTEND FORGER"
+    ],
+
+    "CYBER":[
+        "THE DIGITAL GHOST",
+        "THE ZERO-DAY HUNTER",
+        "THE CYBER PHANTOM",
+        "THE FIREWALL BREAKER"
+    ],
+
+    "IOT":[
+        "THE CIRCUIT RANGER",
+        "THE SENSOR SORCERER",
+        "THE CONNECTIVITY BUILDER"
+    ],
+
+    "BLOCKCHAIN":[
+        "THE CHAIN FORGER",
+        "THE BLOCK ARCHITECT",
+        "THE DECENTRALIZED BUILDER"
+    ],
+
+    "DESIGN":[
+        "THE PIXEL ALCHEMIST",
+        "THE VISUAL ENGINEER",
+        "THE INTERFACE ARTIST"
+    ],
+
+    "FULLSTACK":[
+        "THE STACK OVERLORD",
+        "THE CODE ARCHITECT",
+        "THE FULLSTACK NOMAD"
+    ],
+
+    "STUDENT":[
+        "THE NEXT-GEN BUILDER",
+        "THE FUTURE MAKER",
+        "THE CURIOUS BUILDER",
+        "THE PROTOTYPE PIRATE"
+    ]
+
+};
+
+
+
+/* =========================================
+   RANDOM
+========================================= */
+
+function random(min,max){
+
+    return Math.floor(
+        Math.random()*(max-min+1)
+    )+min;
+
+}
+
+
+
+/* =========================================
+   UPLOAD
+========================================= */
+
+uploadButton.onclick = () => {
+
+    photoInput.click();
+
+};
+
+
+dropZone.onclick = (e) => {
+
+    if(
+        e.target === dropZone ||
+        e.target.closest(".upload-inner")
+    ){
+
+        photoInput.click();
+
+    }
+
+};
+
+
+
+photoInput.onchange = () => {
+
+    const file =
+        photoInput.files[0];
+
+    if(file){
+
+        processImage(file);
+
+    }
+
+};
+
+
+
+/* =========================================
+   DRAG DROP
+========================================= */
+
+dropZone.addEventListener(
+    "dragover",
+    e => {
+
+        e.preventDefault();
+
+        dropZone.classList.add("drag");
+
+    }
+);
+
+
+dropZone.addEventListener(
+    "dragleave",
+    () => {
+
+        dropZone.classList.remove("drag");
+
+    }
+);
+
+
+dropZone.addEventListener(
+    "drop",
+    e => {
+
+        e.preventDefault();
+
+        dropZone.classList.remove("drag");
+
+        const file =
+            e.dataTransfer.files[0];
+
+        if(file){
+
+            processImage(file);
+
+        }
+
+    }
+);
+
+
+
+/* =========================================
+   PROCESS IMAGE
+========================================= */
+
+function processImage(file){
+
+    if(!file.type.startsWith("image/")){
+
+        alert(
+            "Please upload a JPG, PNG or other image."
+        );
+
+        return;
+
+    }
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload = e => {
+
+        imageData =
+            e.target.result;
+
+        preview.src =
+            imageData;
+
+        home.classList.add("hidden");
+
+        details.classList.remove("hidden");
+
+        window.scrollTo({
+            top:0,
+            behavior:"smooth"
+        });
+
+    };
+
+
+    reader.readAsDataURL(file);
+
+}
+
+
+
+/* =========================================
+   GENERATE ID
+========================================= */
+
+generate.onclick = () => {
+
+    const userName =
+        nameInput.value.trim() ||
+        "MYSTERY BUILDER";
+
+
+    const role =
+        roleInput.value;
+
+
+    document.getElementById(
+        "cardName"
+    ).textContent =
+        userName.toUpperCase();
+
+
+    document.getElementById(
+        "cardRole"
+    ).textContent =
+        role;
+
+
+    cardPhoto.src =
+        imageData;
+
+
+
+    /* BUILDER TITLE */
+
+    const possible =
+        builderTitles[role];
+
+
+    const title =
+        possible[
+            Math.floor(
+                Math.random()*possible.length
+            )
+        ];
+
+
+    document.getElementById(
+        "cardTitle"
+    ).textContent =
+        title;
+
+
+
+    /* ID NUMBER */
+
+    document.getElementById(
+        "idNumber"
+    ).textContent =
+        random(10000,99999);
+
+
+
+    /* DNA */
+
+    createStat(
+        "creativity",
+        "creativityNum",
+        random(88,99)
+    );
+
+
+    createStat(
+        "curiosity",
+        "curiosityNum",
+        random(80,98)
+    );
+
+
+    createStat(
+        "chaos",
+        "chaosNum",
+        random(65,96)
+    );
+
+
+    createStat(
+        "energy",
+        "energyNum",
+        random(90,100)
+    );
+
+
+
+    details.classList.add("hidden");
+
+    scannerScreen.classList.remove("hidden");
+
+    runScanner();
+
+};
+
+
+
+/* =========================================
+   DNA
+========================================= */
+
+function createStat(
+    bar,
+    number,
+    value
+){
+
+    document.getElementById(bar)
+        .style.width =
+        value+"%";
+
+
+    document.getElementById(number)
+        .textContent =
+        value;
+
+}
+
+
+
+/* =========================================
+   SCANNER
+========================================= */
+
+function runScanner(){
+
+    let value = 0;
+
+    progress.style.width =
+        "0%";
+
+
+    const timer =
+        setInterval(() => {
+
+            value += random(7,13);
+
+
+            if(value >= 100){
+
+                value = 100;
+
+                clearInterval(timer);
+
+            }
+
+
+            progress.style.width =
+                value+"%";
+
+
+            if(value === 100){
+
+                setTimeout(() => {
+
+                    scannerScreen.classList.add(
+                        "hidden"
+                    );
+
+                    result.classList.remove(
+                        "hidden"
+                    );
+
+                    window.scrollTo({
+                        top:0,
+                        behavior:"smooth"
+                    });
+
+                },500);
+
+            }
+
+        },120);
+
+}
+
+
+
+/* =========================================
+   DOWNLOAD
+========================================= */
+
+document.getElementById(
+    "download"
+).onclick = async () => {
+
+    const card =
+        document.getElementById("idCard");
+
+
+    const canvas =
+        await html2canvas(
+            card,
+            {
+                scale:3,
+
+                useCORS:true,
+
+                backgroundColor:"#0b0b0b",
+
+                logging:false
+            }
+        );
+
+
+    const link =
+        document.createElement("a");
+
+
+    link.download =
+        "HH-Goa-2026-Builder-ID.png";
+
+
+    link.href =
+        canvas.toDataURL(
+            "image/png"
+        );
+
+
+    link.click();
+
+};
+
+
+
+/* =========================================
+   X SHARE
+========================================= */
+
+document.getElementById(
+    "share"
+).onclick = () => {
+
+    const userName =
+        nameInput.value.trim() ||
+        "Builder";
+
+
+    const title =
+        document.getElementById(
+            "cardTitle"
+        ).textContent;
+
+
+    const text =
+`I just discovered my HH Goa 2026 Builder identity 🚀
+
+${userName} — ${title}
+
+What will you build?
+
+#FrameInGoa #HHGoa2026`;
+
+
+    const url =
+        "https://twitter.com/intent/tweet?text="+
+        encodeURIComponent(text);
+
+
+    window.open(
+        url,
+        "_blank"
+    );
+
+};
+
+
+
+/* =========================================
+   RESET
+========================================= */
+
+document.getElementById(
+    "reset"
+).onclick = () => {
+
+    imageData = "";
+
+    photoInput.value = "";
+
+    nameInput.value = "";
+
+    result.classList.add("hidden");
+
+    home.classList.remove("hidden");
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+};
+
+</script>
+
+</body>
+</html>
